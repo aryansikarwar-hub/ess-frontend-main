@@ -1,0 +1,160 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: theme('fontFamily.sans');
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    /* Plex ships a single-storey 'a' and a slashed zero behind these features.
+       The slashed zero matters on a screen full of part numbers and readings —
+       O and 0 sit next to each other constantly here. */
+    font-feature-settings: 'ss01', 'ss02', 'zero';
+  }
+
+  /* Headings hold their tracking rather than inheriting body spacing. */
+  h1, h2, h3, h4 {
+    @apply font-semibold text-foreground;
+    text-wrap: balance;
+  }
+
+  /* Tabular figures everywhere a number is compared against another number.
+     Without this, columns of measurements visibly wobble. */
+  .tnum,
+  table td,
+  table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A single, consistent focus treatment. Never removed — only restyled. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+  }
+
+  /* Scrollbars: present, but not shouting. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.28);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Skip link — first tab stop on every page. */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100]
+           focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-xs
+           focus:font-semibold focus:text-primary-foreground;
+  }
+
+  /* Uppercase metadata label used above metric values and in table groupings. */
+  .label-meta {
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+  }
+
+  /* Identifiers — lot numbers, part numbers, serials, checksums, trace ids.
+     Setting these in mono is the single highest-value typographic decision in
+     the product: it tells the reader at a glance that a string is a key they
+     can search for rather than prose, and it makes transposed characters in
+     COMP-TEMP-1024 visible instead of something you have to squint at. */
+  .ident {
+    @apply font-mono text-[0.8125rem] font-medium tracking-[-0.01em];
+    font-feature-settings: 'zero';
+  }
+
+  .ident-sm {
+    @apply font-mono text-xs font-medium tracking-[-0.01em];
+    font-feature-settings: 'zero';
+  }
+
+  /* Readouts — any figure compared against another figure. */
+  .readout {
+    @apply font-mono tabular-nums;
+    font-feature-settings: 'zero';
+  }
+
+  /* Tick rule: the hairline under a section heading, broken by the heading
+     itself. Reads as a drawing sheet rather than a card border. */
+  .rule-label {
+    @apply flex items-center gap-2.5 text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+  }
+  .rule-label::after {
+    @apply h-px flex-1 bg-border content-[''];
+  }
+
+  /* Hairline grid used behind hero panels — reads as engineering paper, not
+     decoration. Rendered with a gradient so it costs nothing. */
+  .grid-field {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .surface-panel {
+    @apply rounded-md border border-border bg-card;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Recharts resets — the library ships defaults that fight the design system. */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+.recharts-cartesian-axis-tick text {
+  fill: hsl(var(--muted-foreground));
+  font-size: 11px;
+}
+.recharts-legend-item-text {
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 12px;
+}

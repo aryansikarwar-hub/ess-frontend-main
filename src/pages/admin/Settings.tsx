@@ -132,6 +132,17 @@ interface SectionProps {
   isPending: boolean;
 }
 
+/**
+ * `SaveFn` accepts a loosely-typed `Record<string, unknown>` bag, but each
+ * section's form state is a concrete, strongly-typed interface (no index
+ * signature). TypeScript won't structurally assign one to the other, so this
+ * helper makes the (safe, intentional) cast explicit in one place instead of
+ * repeating `as unknown as Record<string, unknown>` at every call site.
+ */
+function toRecord<T extends object>(value: T): Record<string, unknown> {
+  return value as unknown as Record<string, unknown>;
+}
+
 function SectionShell({
   title,
   description,
@@ -172,7 +183,7 @@ function GeneralSection({ data, onSave, isPending }: SectionProps) {
     <SectionShell
       title="General"
       description="Organisation identity and regional formatting applied across every screen and generated report."
-      onSave={() => void onSave({ section: 'general', values: form })}
+      onSave={() => void onSave({ section: 'general', values: toRecord(form) })}
       isPending={isPending}
       dirty={dirty}
     >
@@ -237,7 +248,7 @@ function NotificationSection({ data, onSave, isPending }: SectionProps) {
     <SectionShell
       title="Notifications"
       description="What the platform tells you about, and when it stays quiet. Critical alerts always reach you in-app regardless of quiet hours."
-      onSave={() => void onSave({ section: 'notifications', values: form })}
+      onSave={() => void onSave({ section: 'notifications', values: toRecord(form) })}
       isPending={isPending}
       dirty={dirty}
     >
@@ -331,7 +342,7 @@ function ThresholdSection({ data, onSave, isPending }: SectionProps) {
     <SectionShell
       title="Risk Thresholds"
       description="The boundaries that turn a score into a band. Lowering a boundary immediately reclassifies existing components — it does not only apply to new assessments."
-      onSave={() => void onSave({ section: 'riskThresholds', values: form })}
+      onSave={() => void onSave({ section: 'riskThresholds', values: toRecord(form) })}
       isPending={isPending}
       dirty={dirty && !invalid}
     >
@@ -432,7 +443,7 @@ function AiSection({ data, onSave, isPending }: SectionProps) {
     <SectionShell
       title="AI Settings"
       description="Which models serve production, how confident they must be before surfacing a finding, and how drift is handled."
-      onSave={() => void onSave({ section: 'ai', values: form })}
+      onSave={() => void onSave({ section: 'ai', values: toRecord(form) })}
       isPending={isPending}
       dirty={dirty}
     >
@@ -515,7 +526,7 @@ function DataSection({ data, onSave, isPending }: SectionProps) {
     <SectionShell
       title="Data Settings"
       description="Retention, upload limits and how the ingestion pipeline handles imperfect files."
-      onSave={() => void onSave({ section: 'data', values: form })}
+      onSave={() => void onSave({ section: 'data', values: toRecord(form) })}
       isPending={isPending}
       dirty={dirty}
     >
@@ -595,7 +606,7 @@ function SecuritySection({ data, onSave, isPending }: SectionProps) {
     <SectionShell
       title="Security"
       description="Session, authentication and audit retention policy. These settings are enforced server-side; the UI reflects them rather than implementing them."
-      onSave={() => void onSave({ section: 'security', values: form })}
+      onSave={() => void onSave({ section: 'security', values: toRecord(form) })}
       isPending={isPending}
       dirty={dirty}
     >
